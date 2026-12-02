@@ -1,4 +1,4 @@
-# `{{USERNAME}}` · terminal profile
+# `SaDaGoPia` · terminal profile
 
 <p align="center">
 	<img src="./assets/terminal.svg" alt="Linux terminal dashboard" width="100%" />
@@ -9,22 +9,26 @@ $ uname -a
 Linux github-profile x86_64 rolling
 
 $ whoami
-{{USERNAME}}
+SaDaGoPia
 
 $ date -u
-{{DATE}}
+2026-12-01 06:28 UTC
 ```
 
 ## Contact
 
 ```bash
 $ links
-linkedin  -> {{LINKEDIN_URL}}
-instagram -> {{INSTAGRAM_URL}}
-gmail     -> mailto:{{EMAIL}}
+linkedin  -> https://www.linkedin.com/in/samuel-gomez-piamba/
+instagram -> https://www.instagram.com/sd_gomezp
+gmail     -> mailto:sgdotdev@gmail.com
 ```
 
 ## Contributions
+
+<p align="center">
+	<img src="./assets/iso-city.svg" alt="Isometric LED city of the last 12 months of contributions under an aurora" width="100%" />
+</p>
 
 <p align="center">
 	<img src="./assets/contribution-eye.svg" alt="Contribution graph that turns into an eye" width="100%" />
@@ -37,7 +41,7 @@ $ cat about.txt
 - Final-year Software Development Technology student.
 - International exchange scholar at TAMK (Finland).
 - Focused on full-stack, cloud architecture, and cross-platform apps.
-- Driven by exellence and relentless obsession.
+- Driven by excellence and relentless obsession.
 ```
 
 ## Tech Stack
@@ -64,4 +68,4 @@ $ cat about.txt
 
 ---
 
-> _This README is auto-updated every 24 hours using GitHub Actions._
+> _This README is auto-updated every hour by a Go generator running on GitHub Actions._

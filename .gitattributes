@@ -1,0 +1,3 @@
+# Go sources and golden test files are compared byte-for-byte: keep LF everywhere.
+*.go text eol=lf
+**/testdata/** text eol=lf
