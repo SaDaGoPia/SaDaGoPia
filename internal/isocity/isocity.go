@@ -138,7 +138,7 @@ func Render(in Input) string {
 	b.WriteString(`</g>`)
 
 	// Towers, glowing.
-	b.WriteString(`<g filter="url(#glow)">`)
+	b.WriteString(`<g class="tw" filter="url(#glow)">`)
 	for _, c := range cols {
 		for l := 0; l < c.levels; l++ {
 			fmt.Fprintf(&b, `<circle class="l%d" cx="%s" cy="%s" r="%s"/>`, l, f(c.gx), f(c.gy-float64(l+1)*ledStep), f(ledR))
@@ -183,7 +183,7 @@ func writeDefs(b *strings.Builder) {
 
 	b.WriteString(`<style>`)
 	for i, c := range levelColors {
-		fmt.Fprintf(b, `.l%d{fill:%s}`, i, c)
+		fmt.Fprintf(b, `.l%d{fill:%s;stroke:%s}`, i, c, c)
 	}
 	b.WriteString(fmt.Sprintf(`.wv{fill:#e8feff;opacity:0;animation:wave %ss linear infinite}`, f(waveCycle)))
 	b.WriteString(`@keyframes wave{0%{opacity:0}2%{opacity:1}7%{opacity:0}100%{opacity:0}}`)
@@ -198,6 +198,12 @@ func writeDefs(b *strings.Builder) {
 	b.WriteString(`.sl{opacity:0;animation:slide 20s linear infinite both}`)
 	b.WriteString(`@keyframes slide{0%{opacity:0}1%{opacity:1}2%{opacity:.25}3%{opacity:1}18%{opacity:1}19%{opacity:.3}20%{opacity:0}100%{opacity:0}}`)
 	b.WriteString(`.lb{fill:#3fb3bf}.vl{fill:#5ff0fa}.sb{fill:#2a8a94}.sg{fill:#2bd9c4}.sg2{fill:#1f7a80}`)
+	// Phones: GitHub shows the card at ~30% scale, so drop the small print,
+	// blow up the scoreboard and signature, and thicken the tower LEDs. Inside
+	// an <img>, max-width is measured against the rendered image width.
+	b.WriteString(`.tw{stroke-width:0}`)
+	b.WriteString(`.bd{transform-origin:1160px 40px}.sg{transform-origin:40px 600px}`)
+	b.WriteString(`@media (max-width:700px){.sb,.sg2,.st2{display:none}.tw{stroke-width:2.6}.bd{transform:scale(1.5)}.sg{transform:scale(1.8)}}`)
 	b.WriteString(`@media (prefers-reduced-motion:reduce){*{animation:none!important}.s0{opacity:1}}`)
 	b.WriteString(`</style>`)
 }
@@ -209,7 +215,11 @@ func writeStars(b *strings.Builder) {
 		x := 20 + hash(fi, 1, 3)*1160
 		y := 18 + hash(fi, 2, 7)*300
 		r := 0.6 + hash(fi, 3, 11)*0.9
-		fmt.Fprintf(b, `<circle class="st" cx="%s" cy="%s" r="%s" style="animation-delay:-%ss"/>`, f(x), f(y), f(r), f(hash(fi, 4, 17)*4))
+		cls := "st"
+		if i%2 == 1 {
+			cls = "st st2"
+		}
+		fmt.Fprintf(b, `<circle class="%s" cx="%s" cy="%s" r="%s" style="animation-delay:-%ss"/>`, cls, f(x), f(y), f(r), f(hash(fi, 4, 17)*4))
 	}
 	b.WriteString(`</g>`)
 }
@@ -251,8 +261,10 @@ func writeScoreboard(b *strings.Builder, in Input, st calendar.Stats) {
 	period := 20.0 / float64(len(slides))
 	for i, s := range slides {
 		fmt.Fprintf(b, `<g class="sl s%d" style="animation-delay:%ss">`, i, f(float64(i)*period))
+		b.WriteString(`<g class="bd">`)
 		writeDots(b, "lb", textDots(s.label, px, py, small), smallR)
 		writeDots(b, "vl", textDots(s.value, px, valueTop, big), bigR)
+		b.WriteString(`</g>`)
 		writeDots(b, "sb", textDots(s.sub, px, subTop, small), smallR)
 		// Slide counter, right-aligned: "1/5".
 		counter := fmt.Sprintf("%d/%d", i+1, len(slides))

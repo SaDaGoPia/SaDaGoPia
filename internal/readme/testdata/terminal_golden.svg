@@ -16,6 +16,14 @@ size-adjust: 109%;
 .base {fill: #c9d1d9;}
 .term {fill: #7CFC00;}
 text, tspan {white-space: pre;}
+/* Phones: GitHub shows this at ~30% scale, so swap the two-column
+   dashboard for a short, large-type summary. Inside an image, max-width
+   is measured against the rendered image width. */
+.mb {display: none;}
+@media (max-width: 700px) {
+.dk {display: none;}
+.mb {display: inline;}
+}
 </style>
 
 <rect width="1200px" height="760px" fill="#161b22" rx="15"/>
@@ -27,6 +35,7 @@ text, tspan {white-space: pre;}
 
 <text x="145" y="56" class="cc">terminal://profile/SaDaGoPia</text>
 
+<g class="dk">
 <line x1="580" y1="85" x2="580" y2="705" stroke="#30363d"/>
 
 <text x="50" y="110" class="base">
@@ -86,4 +95,22 @@ text, tspan {white-space: pre;}
 <text x="610" y="649"><tspan class="cc">. </tspan><tspan class="key">Instagram</tspan><tspan class="cc"> .................. </tspan><tspan class="value">@sd_gomezp</tspan></text>
 
 <text x="610" y="690" class="cc">———————————————————————————————————————————————————————</text>
+</g>
+
+<g class="mb" font-size="46px">
+<text x="70" y="170" class="base">
+  <tspan x="70" y="170" class="term">$ </tspan><tspan class="key">whoami</tspan>
+  <tspan x="70" y="236" class="value">SaDaGoPia</tspan>
+
+  <tspan x="70" y="330" class="term">$ </tspan><tspan class="key">gh stats</tspan>
+  <tspan x="70" y="396" class="cc">repos </tspan><tspan class="value">15</tspan><tspan class="cc">  stars </tspan><tspan class="value">1,234</tspan>
+  <tspan x="70" y="462" class="cc">commits </tspan><tspan class="value">1,234,567</tspan>
+
+  <tspan x="70" y="556" class="term">$ </tspan><tspan class="key">cat focus.txt</tspan>
+  <tspan x="70" y="622" class="value">full-stack + cloud + mobile</tspan>
+</text>
+<rect x="70" y="660" width="24" height="44" fill="#7CFC00">
+  <animate attributeName="opacity" values="1;0;1" dur="0.9s" repeatCount="indefinite"/>
+</rect>
+</g>
 </svg>
