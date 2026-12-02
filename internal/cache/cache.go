@@ -45,3 +45,16 @@ func ResolveDate(path string, p Payload, now time.Time) (string, error) {
 	}
 	return date, os.WriteFile(path, append(out, '\n'), 0o644)
 }
+
+// Load returns the last published payload, if there is a readable one.
+func Load(path string) (Payload, bool) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return Payload{}, false
+	}
+	var f file
+	if json.Unmarshal(raw, &f) != nil || f.Date == "" {
+		return Payload{}, false
+	}
+	return f.Payload, true
+}

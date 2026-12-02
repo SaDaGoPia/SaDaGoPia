@@ -29,12 +29,16 @@ var profile = readme.Profile{
 	Email:           "sgdotdev@gmail.com",
 }
 
+const cachePath = ".stats_cache.json"
+
 // about scrolls on the LED ticker after the last push.
 var about = []string{
+	"SOFTWARE DEVELOPMENT TECHNOLOGIST - GRADUATED!",
 	"FULL-STACK",
-	"CLOUD ARCHITECTURE",
-	"CROSS-PLATFORM APPS",
-	"EXCHANGE SCHOLAR @ TAMK FINLAND",
+	"CLOUD",
+	"CROSS-PLATFORM",
+	"COLOMBIA > FINLAND",
+	"EXCHANGE @ TAMK",
 	"BUILT IN GO",
 }
 
@@ -68,17 +72,22 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	lastPush := github.LastPush(user, repos)
+
+	// Languages cost one call per repo; if GitHub hiccups there, keep the
+	// last published numbers rather than failing the whole update.
 	langs, err := gh.Languages(user, repos, token)
 	if err != nil {
-		return err
-	}
-	lastPush, err := gh.LastPush(user, token)
-	if err != nil {
-		return err
+		prev, ok := cache.Load(cachePath)
+		if !ok {
+			return err
+		}
+		fmt.Fprintln(os.Stderr, "warning: languages unavailable, reusing the last published ones:", err)
+		langs = prev.Languages
 	}
 
 	now := time.Now().UTC()
-	date, err := cache.ResolveDate(".stats_cache.json", cache.Payload{
+	date, err := cache.ResolveDate(cachePath, cache.Payload{
 		Stats: stats, Calendar: cal, Start: start.Format("2006-01-02"),
 		Languages: langs, LastPush: lastPush, Month: int(now.Month()),
 	}, now)

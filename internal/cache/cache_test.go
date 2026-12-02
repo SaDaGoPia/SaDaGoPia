@@ -28,3 +28,18 @@ func TestResolveDateReusesDateWhenUnchanged(t *testing.T) {
 		t.Fatalf("changed payload should restamp, got %q", d3)
 	}
 }
+
+func TestLoad(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "cache.json")
+	if _, ok := Load(path); ok {
+		t.Fatal("missing file should not load")
+	}
+	p := Payload{LastPush: "x", Languages: map[string]int{"Go": 1}}
+	if _, err := ResolveDate(path, p, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := Load(path)
+	if !ok || got.LastPush != "x" || got.Languages["Go"] != 1 {
+		t.Fatalf("Load = %+v, %v", got, ok)
+	}
+}

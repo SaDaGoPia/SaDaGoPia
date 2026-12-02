@@ -83,7 +83,8 @@ func writeStyle(b *strings.Builder) {
 	b.WriteString(`<style>`)
 	b.WriteString(`.lb{fill:#3fb3bf}.vl{fill:#5ff0fa}.sb{fill:#2a8a94}.rl{fill:#3fe0ec}.ru{fill:#0d2629}.hl{fill:#e8feff}`)
 	b.WriteString(`.sp{fill:#13616a}.spb{fill:#5ff0fa}.bu{fill:#0c2326}.tk{fill:#4fe3f0}`)
-	b.WriteString(`.b0{fill:#5ff0fa}.b1{fill:#3cc9d4}.b2{fill:#2aa3ad}.b3{fill:#1f7f89}`)
+	b.WriteString(`.b0{fill:#5ff0fa;stroke:#5ff0fa}.b1{fill:#3cc9d4;stroke:#3cc9d4}.b2{fill:#2aa3ad;stroke:#2aa3ad}.b3{fill:#1f7f89;stroke:#1f7f89}.bu{stroke:#0c2326}`)
+	b.WriteString(`.b0,.b1,.b2,.b3,.bu{stroke-width:0}`)
 	b.WriteString(`.s3{opacity:0;animation:k3 12s linear infinite both}` + slideKeyframes("k3", 3))
 	b.WriteString(`.s4{opacity:0;animation:k4 16s linear infinite both}` + slideKeyframes("k4", 4))
 	fmt.Fprintf(b, `.spin{transform-origin:%spx %spx;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`, f(ringCX), f(ringCY))
@@ -91,7 +92,7 @@ func writeStyle(b *strings.Builder) {
 	b.WriteString(`.ch{animation:charge 10s linear infinite both}@keyframes charge{0%{opacity:.2}5%{opacity:1}92%{opacity:1}100%{opacity:.2}}`)
 	b.WriteString(`.tm{animation:tick var(--d) linear infinite}@keyframes tick{to{transform:translateX(var(--w))}}`)
 	// Phones: GitHub shows the card at ~30% scale; drop the small print.
-	b.WriteString(`@media (max-width:700px){.sb{display:none}}`)
+	b.WriteString(`@media (max-width:700px){.sb{display:none}.b0,.b1,.b2,.b3,.bu{stroke-width:2.6}}`)
 	b.WriteString(`@media (prefers-reduced-motion:reduce){*{animation:none!important}.first{opacity:1}}`)
 	b.WriteString(`</style>`)
 }

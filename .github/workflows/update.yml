@@ -2,20 +2,33 @@ name: Update Profile README
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "0 * * * *"
+    # Off the top of the hour, when GitHub's scheduler is least crowded.
+    - cron: "17 * * * *"
 
 permissions:
   contents: write
 
+# One run at a time: a push and the schedule firing together would otherwise
+# race to push their generated files.
+concurrency:
+  group: update-profile-readme
+  cancel-in-progress: false
+
 jobs:
   update-readme:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The branch tip, not the commit that triggered the run, so a queued
+          # run builds on top of whatever landed while it waited.
+          ref: main
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -37,5 +50,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A README.md assets .stats_cache.json
-          git diff --staged --quiet || git commit -m "chore: auto-update README"
-          git push
+          if git diff --staged --quiet; then
+            echo "Profile data unchanged; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: auto-update README"
+          # If someone pushed meanwhile, replay on top of it (the freshly
+          # generated files win) and try again.
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "Push rejected (attempt $attempt); rebasing on origin/main."
+            git pull --rebase -X theirs origin main
+          done
+          exit 1

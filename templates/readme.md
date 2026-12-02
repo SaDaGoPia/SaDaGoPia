@@ -1,8 +1,8 @@
 <h1 align="center">{{USERNAME}}</h1>
 
 <p align="center">
-	Full-stack developer · cloud architecture · cross-platform apps<br/>
-	Final-year Software Development student · exchange scholar at TAMK, Finland
+	<b>Software developer who ships the whole stack: the screen, the API and the cloud it runs on.</b><br/>
+	Graduated Software Development Technologist · exchange student at TAMK, Finland 🇨🇴 → 🇫🇮
 </p>
 
 <p align="center">
@@ -15,10 +15,13 @@
 
 ## About
 
-- Final-year Software Development Technology student.
-- International exchange scholar at TAMK (Finland).
-- Focused on full-stack, cloud architecture, and cross-platform apps.
-- Driven by excellence and relentless obsession.
+I like software that works end to end and feels good to use. Give me an idea and I'll take it from the first sketch to something live in the cloud.
+
+- 🎓 **Graduated** as a Software Development Technologist, now going deeper with Software Engineering at Uniminuto.
+- 🇫🇮 **Exchange student at TAMK** in Tampere, writing code between Colombia and the Nordics.
+- 🛠️ **Full-stack, cloud and cross-platform**: React and Next.js up front, Python and Node behind, Flutter on mobile, Docker and AWS underneath.
+- 🧪 **Side projects with personality**: a browser extension that makes YouTube sound analog, an old Android phone turned into an AirPlay speaker, a real-time whiteboard… and this LED city.
+- ⚡ Driven by excellence and an obsession with the details nobody asked for.
 
 ## Tech Stack
 
