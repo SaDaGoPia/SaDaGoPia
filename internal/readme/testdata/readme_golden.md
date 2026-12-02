@@ -15,11 +15,10 @@
 
 ## About
 
-- 🚀 **Co-founder & full-stack dev at TaoTek S.A.S.**, building **Resva**: a booking SaaS for sports facilities.
-- 💻 **E-learning developer at BS Colombia**, turning raw content into interactive, trackable courses.
-- 🌱 Built **UNIMINUTO Riego PWA**: an offline-first app that gets farm-sensor data to researchers despite spotty rural internet.
-- 🎓 **Software Development, graduated with honors (4.62/5)**. Exchange at **TAMK, Finland** on the Movemos tu Mundo scholarship.
-- 👋 Open to full-time engineering roles.
+- **Co-founder & full-stack dev at TaoTek S.A.S.**, building **Resva**: a booking SaaS for sports facilities.
+- **E-learning developer at BS Colombia**, turning raw content into interactive, trackable courses.
+- **Software Development, graduated with honors (4.62/5)**. Exchange at **TAMK, Finland** on the Movemos tu Mundo scholarship.
+- Open to full-time engineering roles.
 
 ## Tech Stack
 
