@@ -1,7 +1,7 @@
 # `SaDaGoPia` · terminal profile
 
 <p align="center">
-	<img src="./assets/terminal.svg" alt="Linux terminal dashboard" width="100%" />
+	<img src="./assets/led-cards.svg" alt="LED cards: stars, commits, active-days ring, streaks, languages and a scrolling ticker" width="100%" />
 </p>
 
 ```bash
@@ -12,7 +12,7 @@ $ whoami
 SaDaGoPia
 
 $ date -u
-2026-12-02 19:18 UTC
+2026-12-02 19:35 UTC
 ```
 
 ## Contact
