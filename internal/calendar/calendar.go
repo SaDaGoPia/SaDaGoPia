@@ -10,41 +10,6 @@ type Calendar [][]int
 
 const Missing = -1
 
-// GitHub's GraphQL `color` field returns light-theme hex codes regardless of
-// the viewer's theme, which clash with this profile's dark look. Bucket on the
-// raw count instead and map to our own dark palette.
-var darkGreenLevels = [5]string{"#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"}
-
-// LevelColor maps a day's count to the dark green palette.
-func LevelColor(count int) string {
-	switch {
-	case count <= 0:
-		return darkGreenLevels[0]
-	case count <= 2:
-		return darkGreenLevels[1]
-	case count <= 5:
-		return darkGreenLevels[2]
-	case count <= 9:
-		return darkGreenLevels[3]
-	default:
-		return darkGreenLevels[4]
-	}
-}
-
-// LevelColors returns a colour per day; missing days are "".
-func (c Calendar) LevelColors() [][]string {
-	out := make([][]string, len(c))
-	for w, week := range c {
-		out[w] = make([]string, len(week))
-		for d, n := range week {
-			if n != Missing {
-				out[w][d] = LevelColor(n)
-			}
-		}
-	}
-	return out
-}
-
 // Stats are the figures shown on the LED scoreboard.
 type Stats struct {
 	Total         int

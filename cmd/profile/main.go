@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/SaDaGoPia/SaDaGoPia/internal/cache"
-	"github.com/SaDaGoPia/SaDaGoPia/internal/eye"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/github"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/isocity"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/ledcards"
@@ -95,9 +94,8 @@ func run() error {
 	p := profile
 	p.Username = user
 	files := map[string]string{
-		"README.md":                   readme.Fill(templates.Readme(), p, stats, date),
-		"assets/contribution-eye.svg": eye.Render(cal.LevelColors(), len(cal), 7),
-		"assets/iso-city.svg":         isocity.Render(isocity.Input{Calendar: cal, Handle: user, Month: now.Month()}),
+		"README.md":           readme.Fill(templates.Readme(), p, stats, date),
+		"assets/iso-city.svg": isocity.Render(isocity.Input{Calendar: cal, Handle: user, Month: now.Month()}),
 		"assets/led-cards.svg": ledcards.Render(ledcards.Input{
 			Stats: stats, Calendar: cal, Start: start, Languages: langs, Ticker: ticker,
 		}),

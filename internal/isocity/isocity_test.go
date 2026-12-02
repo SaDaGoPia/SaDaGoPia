@@ -14,7 +14,7 @@ import (
 
 func fixture(t *testing.T) Input {
 	t.Helper()
-	raw, err := os.ReadFile("../eye/testdata/counts.json")
+	raw, err := os.ReadFile("testdata/counts.json")
 	if err != nil {
 		t.Fatal(err)
 	}

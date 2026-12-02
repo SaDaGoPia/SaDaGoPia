@@ -262,7 +262,7 @@ func writeLanguages(b *strings.Builder, m map[string]int) {
 	}
 	const barX, barPitch = 400.0, 12.0
 	for i, name := range names {
-		y := 398 + float64(i)*44
+		y := 392 + float64(i)*47
 		if r := []rune(name); len(r) > 12 {
 			name = string(r[:12])
 		}
@@ -296,10 +296,14 @@ func writeTicker(b *strings.Builder, items []string) {
 	const y, p = 613.0, 5.0
 	text := strings.Join(items, "  *  ") + "  *  "
 	w := float64(len([]rune(text))*6) * p
-	b.WriteString(`<defs><clipPath id="tc"><rect x="16" y="596" width="1168" height="68"/></clipPath></defs>`)
+	b.WriteString(`<defs><clipPath id="tc"><rect x="2" y="598" width="1196" height="64"/></clipPath>`)
+	b.WriteString(`<linearGradient id="fl"><stop offset="0" stop-color="#050b0c"/><stop offset="1" stop-color="#050b0c" stop-opacity="0"/></linearGradient>`)
+	b.WriteString(`<linearGradient id="fr"><stop offset="0" stop-color="#050b0c" stop-opacity="0"/><stop offset="1" stop-color="#050b0c"/></linearGradient></defs>`)
 	fmt.Fprintf(b, `<g clip-path="url(#tc)"><g class="tm" style="--w:-%spx;--d:%ss">`, f(w), f(w/tickerSpeed))
 	// Two copies back to back, so the loop is seamless.
 	dots := append(led.Text(text, 24, y, p), led.Text(text, 24+w, y, p)...)
 	led.WriteDots(b, "tk", dots, 1.9)
 	b.WriteString(`</g></g>`)
+	// Soft edges: the text fades in and out instead of being cut off.
+	b.WriteString(`<rect x="2" y="598" width="90" height="64" fill="url(#fl)"/><rect x="1108" y="598" width="90" height="64" fill="url(#fr)"/>`)
 }

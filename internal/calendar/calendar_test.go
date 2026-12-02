@@ -5,15 +5,6 @@ import (
 	"time"
 )
 
-func TestLevelColorBuckets(t *testing.T) {
-	cases := map[int]string{0: "#161b22", 1: "#0e4429", 2: "#0e4429", 3: "#006d32", 5: "#006d32", 6: "#26a641", 9: "#26a641", 10: "#39d353", 99: "#39d353"}
-	for n, want := range cases {
-		if got := LevelColor(n); got != want {
-			t.Errorf("LevelColor(%d) = %s, want %s", n, got, want)
-		}
-	}
-}
-
 func TestStats(t *testing.T) {
 	c := Calendar{
 		{Missing, Missing, 0, 2, 3, 0, 1},
