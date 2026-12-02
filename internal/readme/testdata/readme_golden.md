@@ -1,8 +1,8 @@
 <h1 align="center">SaDaGoPia</h1>
 
 <p align="center">
-	<b>Full-stack developer.</b> Yeah, that's it.<br/>
-	Graduated · cloud &amp; cross-platform · Colombia ✈️ Finland
+	<b>Full-stack dev. Co-founder of TaoTek.</b> Yeah, that's it.<br/>
+	Bogotá · UNIMINUTO, graduated with honors · ex-exchange at TAMK, Finland
 </p>
 
 <p align="center">
@@ -15,13 +15,11 @@
 
 ## About
 
-I like software that works end to end and feels good to use. Give me an idea and I'll take it from the first sketch to something live in the cloud.
-
-- 🎓 **Graduated** as a Software Development Technologist, now going deeper with Software Engineering at Uniminuto.
-- 🌍 **Exchange student at TAMK** in Tampere, writing code between Colombia and the Nordics.
-- 🛠️ **Full-stack, cloud and cross-platform**: React and Next.js up front, Python and Node behind, Flutter on mobile, Docker and AWS underneath.
-- 🧪 **Side projects with personality**: a browser extension that makes YouTube sound analog, an old Android phone turned into an AirPlay speaker, a real-time whiteboard… and this LED city.
-- ⚡ Driven by excellence and an obsession with the details nobody asked for.
+- 🚀 **Co-founder & full-stack dev at TaoTek S.A.S.**, building **Resva**: a booking SaaS for sports facilities.
+- 💻 **E-learning developer at BS Colombia**, turning raw content into interactive, trackable courses.
+- 🌱 Built **UNIMINUTO Riego PWA**: an offline-first app that gets farm-sensor data to researchers despite spotty rural internet.
+- 🎓 **Software Development, graduated with honors (4.62/5)**. Exchange at **TAMK, Finland** on the Movemos tu Mundo scholarship.
+- 👋 Open to full-time engineering roles.
 
 ## Tech Stack
 

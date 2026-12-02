@@ -33,12 +33,11 @@ const cachePath = ".stats_cache.json"
 
 // about scrolls on the LED ticker after the last push.
 var about = []string{
-	"SOFTWARE DEVELOPMENT TECHNOLOGIST - GRADUATED!",
-	"FULL-STACK",
-	"CLOUD",
-	"CROSS-PLATFORM",
-	"COLOMBIA > FINLAND",
-	"EXCHANGE @ TAMK",
+	"CO-FOUNDER @ TAOTEK",
+	"BUILDING RESVA",
+	"HONORS GRAD - UNIMINUTO",
+	"BOGOTA > TAMPERE",
+	"OPEN TO FULL-TIME ROLES",
 	"BUILT IN GO",
 }
 
