@@ -1,10 +1,10 @@
 // Command profile regenerates README.md and the SVG cards in assets/ from
-// live GitHub data. It runs hourly from .github/workflows/update.yml.
+// live GitHub data. It runs from .github/workflows/update.yml.
 //
 // Environment:
 //
 //	GITHUB_USERNAME  profile owner (falls back to GITHUB_ACTOR)
-//	GITHUB_TOKEN     REST calls (repos, stars, commit search)
+//	GITHUB_TOKEN     REST calls (repos, stars, languages, events, commit search)
 //	CONTRIB_TOKEN    classic PAT with read:user, for the contribution calendar
 package main
 
@@ -12,12 +12,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/SaDaGoPia/SaDaGoPia/internal/cache"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/eye"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/github"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/isocity"
+	"github.com/SaDaGoPia/SaDaGoPia/internal/ledcards"
 	"github.com/SaDaGoPia/SaDaGoPia/internal/readme"
 	"github.com/SaDaGoPia/SaDaGoPia/templates"
 )
@@ -26,6 +28,15 @@ var profile = readme.Profile{
 	LinkedInHandle:  "samuel-gomez-piamba",
 	InstagramHandle: "sd_gomezp",
 	Email:           "sgdotdev@gmail.com",
+}
+
+// about scrolls on the LED ticker after the last push.
+var about = []string{
+	"FULL-STACK",
+	"CLOUD ARCHITECTURE",
+	"CROSS-PLATFORM APPS",
+	"EXCHANGE SCHOLAR @ TAMK FINLAND",
+	"BUILT IN GO",
 }
 
 func main() {
@@ -47,30 +58,48 @@ func run() error {
 	if contribToken == "" {
 		return fmt.Errorf("missing CONTRIB_TOKEN (classic PAT with read:user scope, needed for the contribution calendar)")
 	}
+	token := os.Getenv("GITHUB_TOKEN")
 
 	gh := github.New()
-	stats, err := gh.UserStats(user, os.Getenv("GITHUB_TOKEN"))
+	stats, repos, err := gh.UserStats(user, token)
 	if err != nil {
 		return err
 	}
-	cal, err := gh.Calendar(user, contribToken)
+	cal, start, err := gh.Calendar(user, contribToken)
+	if err != nil {
+		return err
+	}
+	langs, err := gh.Languages(user, repos, token)
+	if err != nil {
+		return err
+	}
+	lastPush, err := gh.LastPush(user, token)
 	if err != nil {
 		return err
 	}
 
-	date, err := cache.ResolveDate(".stats_cache.json", cache.Payload{Stats: stats, Calendar: cal}, time.Now())
+	now := time.Now().UTC()
+	date, err := cache.ResolveDate(".stats_cache.json", cache.Payload{
+		Stats: stats, Calendar: cal, Start: start.Format("2006-01-02"),
+		Languages: langs, LastPush: lastPush, Month: int(now.Month()),
+	}, now)
 	if err != nil {
 		return err
+	}
+
+	ticker := about
+	if lastPush != "" {
+		ticker = append([]string{"LAST PUSH > " + strings.ToUpper(lastPush)}, about...)
 	}
 
 	p := profile
 	p.Username = user
 	files := map[string]string{
 		"README.md":                   readme.Fill(templates.Readme(), p, stats, date),
-		"assets/terminal.svg":         readme.Fill(templates.Terminal(), p, stats, date),
 		"assets/contribution-eye.svg": eye.Render(cal.LevelColors(), len(cal), 7),
-		"assets/iso-city.svg": isocity.Render(isocity.Input{
-			Calendar: cal, Stars: stats.Stars, Commits: stats.Commits, Handle: user,
+		"assets/iso-city.svg":         isocity.Render(isocity.Input{Calendar: cal, Handle: user, Month: now.Month()}),
+		"assets/led-cards.svg": ledcards.Render(ledcards.Input{
+			Stats: stats, Calendar: cal, Start: start, Languages: langs, Ticker: ticker,
 		}),
 	}
 	for path, content := range files {

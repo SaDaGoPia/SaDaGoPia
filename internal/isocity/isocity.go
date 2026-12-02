@@ -1,6 +1,7 @@
 // Package isocity draws the contribution calendar as an isometric city of
-// floating LEDs under an animated aurora, with a dot-matrix scoreboard that
-// cycles through the profile's numbers.
+// floating LEDs under an animated aurora, with a dot-matrix contributions
+// counter. The sky follows the Finnish seasons: snow and a strong aurora in
+// winter, a low midnight sun and a faint aurora in summer.
 //
 // Everything animates with CSS keyframes only: GitHub serves README SVGs as
 // <img>, which allows CSS/SMIL animation but no script and no interaction.
@@ -14,8 +15,10 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/SaDaGoPia/SaDaGoPia/internal/calendar"
+	"github.com/SaDaGoPia/SaDaGoPia/internal/led"
 )
 
 const (
@@ -37,9 +40,19 @@ const (
 // Input is everything the card shows.
 type Input struct {
 	Calendar calendar.Calendar
-	Stars    int
-	Commits  int
 	Handle   string
+	Month    time.Month // picks the season; 0 means no seasonal extras
+}
+
+// Season returns "winter" (Dec-Feb), "summer" (Jun-Aug) or "".
+func Season(m time.Month) string {
+	switch m {
+	case time.December, time.January, time.February:
+		return "winter"
+	case time.June, time.July, time.August:
+		return "summer"
+	}
+	return ""
 }
 
 // The level palette runs from deep teal at street level to near-white at the
@@ -54,28 +67,15 @@ var levelColors = func() []string {
 			out[i] = stops[len(stops)-1]
 			continue
 		}
-		out[i] = mix(stops[j], stops[j+1], t-float64(j))
+		out[i] = led.Mix(stops[j], stops[j+1], t-float64(j))
 	}
 	return out
 }()
 
-func mix(a, b string, t float64) string {
-	pa, _ := strconv.ParseInt(a[1:], 16, 64)
-	pb, _ := strconv.ParseInt(b[1:], 16, 64)
-	ch := func(shift uint) int {
-		x, y := float64((pa>>shift)&255), float64((pb>>shift)&255)
-		return int(math.Round(x + (y-x)*t))
-	}
-	return fmt.Sprintf("#%02x%02x%02x", ch(16), ch(8), ch(0))
-}
-
-// hash is a stable pseudo-random number in [0, 1) for decorative choices.
-func hash(a, b, salt float64) float64 {
-	x := math.Sin(a*12.9898+b*78.233+salt) * 43758.5453
-	return x - math.Floor(x)
-}
-
-func f(v float64) string { return strconv.FormatFloat(math.Round(v*10)/10, 'f', -1, 64) }
+var (
+	f    = led.F
+	hash = led.Hash
+)
 
 // Levels converts a day's count to a column height in LEDs (0 for none).
 // A square-root scale keeps light days visible next to a few huge ones.
@@ -127,8 +127,12 @@ func Render(in Input) string {
 	writeDefs(&b)
 
 	b.WriteString(`<rect width="1200" height="640" rx="16" fill="url(#bg)"/>`)
+	season := Season(in.Month)
 	writeStars(&b)
-	writeAurora(&b)
+	if season == "summer" {
+		writeMidnightSun(&b)
+	}
+	writeAurora(&b, season)
 
 	// Ground plane: one dim LED per day.
 	b.WriteString(`<g fill="#14363a">`)
@@ -164,7 +168,10 @@ func Render(in Input) string {
 	}
 	b.WriteString(`</g>`)
 
-	writeScoreboard(&b, in, st)
+	if season == "winter" {
+		writeSnow(&b)
+	}
+	writeScoreboard(&b, st)
 	writeSignature(&b, in.Handle)
 
 	b.WriteString(`</svg>`)
@@ -195,16 +202,16 @@ func writeDefs(b *strings.Builder) {
 	b.WriteString(`.a2{animation:sway 26s ease-in-out infinite alternate-reverse}`)
 	b.WriteString(`.a3{animation:sway 34s ease-in-out infinite alternate}`)
 	b.WriteString(`@keyframes sway{0%{transform:translateX(-70px);opacity:.55}50%{opacity:1}100%{transform:translateX(70px);opacity:.7}}`)
-	b.WriteString(`.sl{opacity:0;animation:slide 20s linear infinite both}`)
-	b.WriteString(`@keyframes slide{0%{opacity:0}1%{opacity:1}2%{opacity:.25}3%{opacity:1}18%{opacity:1}19%{opacity:.3}20%{opacity:0}100%{opacity:0}}`)
+	b.WriteString(`.sn{fill:#e9f6ff;animation:fall linear infinite}@keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(var(--x),680px)}}`)
+	b.WriteString(`.sun{animation:sunp 7s ease-in-out infinite alternate}@keyframes sunp{from{opacity:.75}to{opacity:1}}`)
 	b.WriteString(`.lb{fill:#3fb3bf}.vl{fill:#5ff0fa}.sb{fill:#2a8a94}.sg{fill:#2bd9c4}.sg2{fill:#1f7a80}`)
 	// Phones: GitHub shows the card at ~30% scale, so drop the small print,
 	// blow up the scoreboard and signature, and thicken the tower LEDs. Inside
 	// an <img>, max-width is measured against the rendered image width.
 	b.WriteString(`.tw{stroke-width:0}`)
 	b.WriteString(`.bd{transform-origin:1160px 40px}.sg{transform-origin:40px 600px}`)
-	b.WriteString(`@media (max-width:700px){.sb,.sg2,.st2{display:none}.tw{stroke-width:2.6}.bd{transform:scale(1.5)}.sg{transform:scale(1.8)}}`)
-	b.WriteString(`@media (prefers-reduced-motion:reduce){*{animation:none!important}.s0{opacity:1}}`)
+	b.WriteString(`@media (max-width:700px){.sb,.sg2,.st2,.sn2{display:none}.tw{stroke-width:2.6}.bd{transform:scale(1.5)}.sg{transform:scale(1.8)}}`)
+	b.WriteString(`@media (prefers-reduced-motion:reduce){*{animation:none!important}}`)
 	b.WriteString(`</style>`)
 }
 
@@ -224,68 +231,67 @@ func writeStars(b *strings.Builder) {
 	b.WriteString(`</g>`)
 }
 
-func writeAurora(b *strings.Builder) {
-	b.WriteString(`<g filter="url(#blur)">`)
+func writeAurora(b *strings.Builder, season string) {
+	// Finnish skies: auroras peak in the dark months and all but vanish
+	// under the summer's midnight sun.
+	opacity := map[string]string{"winter": "1", "summer": ".22", "": ".85"}[season]
+	fmt.Fprintf(b, `<g filter="url(#blur)" opacity="%s">`, opacity)
 	b.WriteString(`<path class="a1" fill="url(#au1)" d="M-120 150C120 40 330 210 580 110S960 20 1320 130L1320 250C1000 140 820 320 580 220S140 150-120 270Z"/>`)
 	b.WriteString(`<path class="a2" fill="url(#au2)" d="M-120 90C200 10 420 150 660 70S1050 0 1320 60L1320 170C1050 90 860 230 640 160S220 110-120 190Z"/>`)
 	b.WriteString(`<path class="a3" fill="url(#au3)" d="M-120 210C180 120 420 290 700 190S1080 130 1320 200L1320 300C1080 230 880 360 680 290S200 230-120 320Z"/>`)
 	b.WriteString(`</g>`)
 }
 
-type slide struct {
-	label, value, sub string
-}
-
-func writeScoreboard(b *strings.Builder, in Input, st calendar.Stats) {
-	pct := 0
-	if st.Days > 0 {
-		pct = int(math.Round(float64(st.ActiveDays) * 100 / float64(st.Days)))
-	}
-	slides := []slide{
-		{"CONTRIBUTIONS", strconv.Itoa(st.Total), "LAST 12 MONTHS"},
-		{"ACTIVE DAYS", strconv.Itoa(pct) + "%", fmt.Sprintf("%d OF %d DAYS", st.ActiveDays, st.Days)},
-		{"LONGEST STREAK", strconv.Itoa(st.LongestStreak), fmt.Sprintf("CURRENT %d", st.CurrentStreak)},
-		{"BEST DAY", strconv.Itoa(st.BestDay), "CONTRIBUTIONS"},
-		{"STARS EARNED", strconv.Itoa(in.Stars), fmt.Sprintf("COMMITS %d", in.Commits)},
-	}
-
+// writeScoreboard shows the year's total; the detailed numbers live on the
+// LED cards below the city.
+func writeScoreboard(b *strings.Builder, st calendar.Stats) {
 	const (
 		px, py   = 730.0, 40.0
 		small    = 4.0
 		big      = 9.0
-		smallR   = 1.5
-		bigR     = 3.6
 		valueTop = py + 7*small + 22
 		subTop   = valueTop + 7*big + 18
 	)
-	period := 20.0 / float64(len(slides))
-	for i, s := range slides {
-		fmt.Fprintf(b, `<g class="sl s%d" style="animation-delay:%ss">`, i, f(float64(i)*period))
-		b.WriteString(`<g class="bd">`)
-		writeDots(b, "lb", textDots(s.label, px, py, small), smallR)
-		writeDots(b, "vl", textDots(s.value, px, valueTop, big), bigR)
-		b.WriteString(`</g>`)
-		writeDots(b, "sb", textDots(s.sub, px, subTop, small), smallR)
-		// Slide counter, right-aligned: "1/5".
-		counter := fmt.Sprintf("%d/%d", i+1, len(slides))
-		cw := float64(len(counter)*6-1) * small
-		writeDots(b, "sb", textDots(counter, Width-40-cw, py, small), smallR)
-		b.WriteString(`</g>`)
-	}
+	b.WriteString(`<g class="bd">`)
+	led.WriteDots(b, "lb", led.Text("CONTRIBUTIONS", px, py, small), 1.5)
+	led.WriteDots(b, "vl", led.Text(strconv.Itoa(st.Total), px, valueTop, big), 3.6)
+	b.WriteString(`</g>`)
+	led.WriteDots(b, "sb", led.Text("LAST 12 MONTHS", px, subTop, small), 1.5)
 }
 
 func writeSignature(b *strings.Builder, handle string) {
-	writeDots(b, "sg", textDots("@"+handle, 40, 572, 4), 1.5)
-	writeDots(b, "sg2", textDots("52 WEEKS OF CODE", 40, 604, 3), 1.1)
+	led.WriteDots(b, "sg", led.Text("@"+handle, 40, 572, 4), 1.5)
+	led.WriteDots(b, "sg2", led.Text("52 WEEKS OF CODE", 40, 604, 3), 1.1)
 }
 
-func writeDots(b *strings.Builder, class string, dots []dot, r float64) {
-	if len(dots) == 0 {
-		return
+// writeSnow drops LED snowflakes over the whole card, each drifting sideways.
+func writeSnow(b *strings.Builder) {
+	b.WriteString(`<g>`)
+	for i := 0; i < 90; i++ {
+		fi := float64(i)
+		cls := "sn"
+		if i%2 == 1 {
+			cls = "sn sn2"
+		}
+		fmt.Fprintf(b, `<circle class="%s" cx="%s" cy="0" r="%s" fill-opacity="%s" style="--x:%spx;animation-duration:%ss;animation-delay:-%ss"/>`,
+			cls, f(hash(fi, 21, 1)*1200), f(1+hash(fi, 22, 2)*1.6), f(0.45+hash(fi, 23, 3)*0.55),
+			f((hash(fi, 24, 4)-0.5)*120), f(9+hash(fi, 25, 5)*9), f(hash(fi, 26, 6)*18))
 	}
-	fmt.Fprintf(b, `<g class="%s">`, class)
-	for _, d := range dots {
-		fmt.Fprintf(b, `<circle cx="%s" cy="%s" r="%s"/>`, f(d.x), f(d.y), f(r))
+	b.WriteString(`</g>`)
+}
+
+// writeMidnightSun puts a low, warm LED sun on the right horizon.
+func writeMidnightSun(b *strings.Builder) {
+	const cx, cy, r, pitch = 1080.0, 300.0, 34.0, 7.0
+	b.WriteString(`<defs><radialGradient id="sunglow"><stop offset="0" stop-color="#ffb347" stop-opacity=".45"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>`)
+	fmt.Fprintf(b, `<circle cx="%s" cy="%s" r="170" fill="url(#sunglow)"/>`, f(cx), f(cy))
+	b.WriteString(`<g class="sun">`)
+	for y := -r; y <= r; y += pitch {
+		for x := -r; x <= r; x += pitch {
+			if d := math.Hypot(x, y); d <= r {
+				fmt.Fprintf(b, `<circle cx="%s" cy="%s" r="2.6" fill="%s"/>`, f(cx+x), f(cy+y), led.Mix("#fff1c1", "#ff9f43", d/r))
+			}
+		}
 	}
 	b.WriteString(`</g>`)
 }

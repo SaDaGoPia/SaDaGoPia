@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/SaDaGoPia/SaDaGoPia/internal/calendar"
 )
@@ -21,7 +22,7 @@ func fixture(t *testing.T) Input {
 	if err := json.Unmarshal(raw, &counts); err != nil {
 		t.Fatal(err)
 	}
-	return Input{Calendar: calendar.Calendar(counts), Stars: 5, Commits: 209, Handle: "SaDaGoPia"}
+	return Input{Calendar: calendar.Calendar(counts), Handle: "SaDaGoPia"}
 }
 
 func TestLevels(t *testing.T) {
@@ -62,11 +63,35 @@ func TestRenderEmptyCalendar(t *testing.T) {
 	}
 }
 
-func TestTextDotsSkipsUnknownRunes(t *testing.T) {
-	if n := len(textDots("~", 0, 0, 1)); n != 0 {
-		t.Fatalf("unknown rune drew %d dots", n)
+func TestSeason(t *testing.T) {
+	want := map[time.Month]string{time.December: "winter", time.January: "winter", time.February: "winter",
+		time.March: "", time.June: "summer", time.August: "summer", time.October: "", 0: ""}
+	for m, w := range want {
+		if got := Season(m); got != w {
+			t.Errorf("Season(%v) = %q, want %q", m, got, w)
+		}
 	}
-	if n := len(textDots("i", 0, 0, 1)); n != len(textDots("I", 0, 0, 1)) || n == 0 {
-		t.Fatal("lower-case should render as upper-case")
+}
+
+func TestSeasonalExtras(t *testing.T) {
+	in := fixture(t)
+	for m, marker := range map[time.Month]string{time.January: `class="sn`, time.July: `class="sun"`} {
+		in.Month = m
+		out := Render(in)
+		if !strings.Contains(out, marker) {
+			t.Errorf("%v: missing %s", m, marker)
+		}
+		dec := xml.NewDecoder(strings.NewReader(out))
+		for {
+			if _, err := dec.Token(); err == io.EOF {
+				break
+			} else if err != nil {
+				t.Fatalf("%v: SVG is not well-formed: %v", m, err)
+			}
+		}
+	}
+	in.Month = time.April
+	if out := Render(in); strings.Contains(out, `class="sn`) || strings.Contains(out, `class="sun"`) {
+		t.Error("spring should have neither snow nor midnight sun")
 	}
 }

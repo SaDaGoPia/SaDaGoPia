@@ -1,11 +1,8 @@
 package readme
 
 import (
-	"encoding/xml"
 	"flag"
-	"io"
 	"os"
-	"strings"
 	"testing"
 
 	"github.com/SaDaGoPia/SaDaGoPia/templates"
@@ -33,8 +30,7 @@ func TestThousands(t *testing.T) {
 // The golden files were first produced by the original Python today.py.
 func TestFillMatchesGolden(t *testing.T) {
 	for name, tpl := range map[string]string{
-		"testdata/readme_golden.md":    templates.Readme(),
-		"testdata/terminal_golden.svg": templates.Terminal(),
+		"testdata/readme_golden.md": templates.Readme(),
 	} {
 		got := Fill(tpl, fixtureProfile, fixtureStats, "2026-12-01 06:28 UTC")
 		if *update {
@@ -49,19 +45,6 @@ func TestFillMatchesGolden(t *testing.T) {
 		}
 		if got != string(want) {
 			t.Errorf("%s: output differs from golden", name)
-		}
-	}
-}
-
-// The terminal is served as an image: one stray "<" makes it a broken icon.
-func TestTerminalTemplateIsWellFormedXML(t *testing.T) {
-	out := Fill(templates.Terminal(), fixtureProfile, fixtureStats, "2026-12-01 06:28 UTC")
-	dec := xml.NewDecoder(strings.NewReader(out))
-	for {
-		if _, err := dec.Token(); err == io.EOF {
-			return
-		} else if err != nil {
-			t.Fatalf("terminal SVG is not well-formed XML: %v", err)
 		}
 	}
 }

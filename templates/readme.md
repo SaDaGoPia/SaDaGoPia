@@ -1,7 +1,7 @@
 # `{{USERNAME}}` · terminal profile
 
 <p align="center">
-	<img src="./assets/terminal.svg" alt="Linux terminal dashboard" width="100%" />
+	<img src="./assets/led-cards.svg" alt="LED cards: stars, commits, active-days ring, streaks, languages and a scrolling ticker" width="100%" />
 </p>
 
 ```bash

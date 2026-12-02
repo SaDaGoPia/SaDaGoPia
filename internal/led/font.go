@@ -1,4 +1,6 @@
-package isocity
+// Package led holds the 5x7 dot-matrix font and small helpers shared by the
+// LED-style cards.
+package led
 
 import "strings"
 
@@ -49,15 +51,23 @@ var glyphs = map[rune][7]string{
 	':': {".....", ".##..", ".##..", ".....", ".##..", ".##..", "....."},
 	'@': {".###.", "#...#", "#.###", "#.#.#", "#.###", "#....", ".###."},
 	'>': {".#...", "..#..", "...#.", "....#", "...#.", "..#..", ".#..."},
+	'+': {".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."},
+	'#': {".#.#.", ".#.#.", "#####", ".#.#.", "#####", ".#.#.", ".#.#."},
+	'_': {".....", ".....", ".....", ".....", ".....", ".....", "#####"},
+	'*': {".....", "#.#.#", ".###.", "#####", ".###.", "#.#.#", "....."},
+	'!': {"..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."},
+	'?': {".###.", "#...#", "....#", "...#.", "..#..", ".....", "..#.."},
+	',': {".....", ".....", ".....", ".....", ".##..", "..#..", ".#..."},
 }
 
-type dot struct{ x, y float64 }
+// Dot is the centre of one lit LED.
+type Dot struct{ X, Y float64 }
 
-// textDots lays out s with its top-left LED centre at (x, y); pitch is the
+// Text lays out s with its top-left LED centre at (x, y); pitch is the
 // distance between LED centres. Each glyph is 5 LEDs wide plus 1 of spacing.
-func textDots(s string, x, y, pitch float64) []dot {
-	var out []dot
-	for i, r := range strings.ToUpper(s) {
+func Text(s string, x, y, pitch float64) []Dot {
+	var out []Dot
+	for i, r := range []rune(strings.ToUpper(s)) {
 		g, ok := glyphs[r]
 		if !ok {
 			continue
@@ -66,10 +76,19 @@ func textDots(s string, x, y, pitch float64) []dot {
 		for row, line := range g {
 			for col, c := range line {
 				if c == '#' {
-					out = append(out, dot{ox + float64(col)*pitch, y + float64(row)*pitch})
+					out = append(out, Dot{ox + float64(col)*pitch, y + float64(row)*pitch})
 				}
 			}
 		}
 	}
 	return out
+}
+
+// TextWidth is the distance from the first to the last LED column of s.
+func TextWidth(s string, pitch float64) float64 {
+	n := len([]rune(s))
+	if n == 0 {
+		return 0
+	}
+	return float64(n*6-1-1) * pitch
 }

@@ -13,9 +13,15 @@ import (
 	"github.com/SaDaGoPia/SaDaGoPia/internal/readme"
 )
 
+// Payload is every input that shapes the generated files. The month is in it
+// because the city's sky changes with the season.
 type Payload struct {
-	Stats    readme.UserStats  `json:"stats"`
-	Calendar calendar.Calendar `json:"calendar"`
+	Stats     readme.UserStats  `json:"stats"`
+	Calendar  calendar.Calendar `json:"calendar"`
+	Start     string            `json:"start"`
+	Languages map[string]int    `json:"languages"`
+	LastPush  string            `json:"last_push"`
+	Month     int               `json:"month"`
 }
 
 type file struct {

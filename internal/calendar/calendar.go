@@ -2,6 +2,8 @@
 // from it.
 package calendar
 
+import "time"
+
 // Calendar is indexed [week][weekday] (0 = Sunday). Days that GitHub does not
 // report (before the first day / after today) hold Missing.
 type Calendar [][]int
@@ -78,4 +80,47 @@ func (c Calendar) Stats() Stats {
 	s.CurrentStreak = run
 	s.Max = s.BestDay
 	return s
+}
+
+// WeeklyTotals sums each week's contributions.
+func (c Calendar) WeeklyTotals() []int {
+	out := make([]int, len(c))
+	for w, week := range c {
+		for _, n := range week {
+			if n > 0 {
+				out[w] += n
+			}
+		}
+	}
+	return out
+}
+
+// Month is one calendar month's total.
+type Month struct {
+	Year  int
+	Month time.Month
+	Total int
+}
+
+// BestMonth returns the month with the most contributions. start is the date
+// of calendar[0][0] (always a Sunday: GitHub weeks start on Sunday, and days
+// before the first reported one are Missing). Ties go to the most recent month.
+func (c Calendar) BestMonth(start time.Time) Month {
+	var best, cur Month
+	for w, week := range c {
+		for d, n := range week {
+			if n == Missing {
+				continue
+			}
+			day := start.AddDate(0, 0, w*7+d)
+			if day.Year() != cur.Year || day.Month() != cur.Month {
+				cur = Month{Year: day.Year(), Month: day.Month()}
+			}
+			cur.Total += n
+			if cur.Total >= best.Total {
+				best = cur
+			}
+		}
+	}
+	return best
 }
