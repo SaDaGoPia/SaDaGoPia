@@ -1,8 +1,8 @@
 <h1 align="center">SaDaGoPia</h1>
 
 <p align="center">
-	<b>Software developer who ships the whole stack: the screen, the API and the cloud it runs on.</b><br/>
-	Graduated Software Development Technologist · exchange student at TAMK, Finland ✈️
+	<b>Full-stack developer.</b> Yeah, that's it.<br/>
+	Graduated · cloud &amp; cross-platform · Colombia ✈️ Finland
 </p>
 
 <p align="center">
